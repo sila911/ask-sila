@@ -2,7 +2,7 @@ import React, { useRef, useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Tag, Message, Eye, Send2, Lock } from "iconsax-react";
 import { motion } from "framer-motion";
-import { GlassBadge, GlassTabs } from "@/components/liquid-glass";
+import { GlassBadge, GlassCard, GlassTabs } from "@/components/liquid-glass";
 import ShareModal from "./ShareModal";
 import CommentModal from "./CommentModal";
 import CoverBanner from "./CoverBanner";
@@ -250,29 +250,28 @@ export function QuestionCard({ q, designs, comments, onAddComment, likedQuestion
   }, [comments, q.id]);
 
   return (
-    <div
+    <GlassCard
       ref={cardRef}
       key={q.id}
-      className={`relative w-full h-auto flex flex-col gap-3.5 p-4 sm:p-6 rounded-[2rem] sm:rounded-[2.25rem] overflow-hidden bg-white/70 dark:bg-slate-800/35 hover:dark:bg-slate-800/45 backdrop-blur-2xl border border-white/80 dark:border-white/25 hover:border-cyan-500/30 dark:hover:border-white/12 shadow-[0_8px_32px_0_rgba(31,38,135,0.06)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.2)] hover:shadow-[0_12px_40px_0_rgba(31,38,135,0.12)] dark:hover:shadow-[0_12px_40px_0_rgba(0,0,0,0.28)] transition-all duration-300 text-slate-900 dark:text-white ${isSingleView ? 'shadow-2xl' : ''}`}
+      surface="hybrid"
+      tintAmount={0.32}
+      className={`relative w-full h-auto flex flex-col gap-3.5 p-4 sm:p-6 rounded-[2rem] sm:rounded-[2.25rem] text-slate-900 dark:text-white transition-transform duration-300 ${isSingleView ? "shadow-2xl" : ""}`}
     >
-      {/* Specular top rim highlight for iOS Liquid Glass */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/80 dark:via-white/20 to-transparent" />
-
       {isLocked && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/40 dark:bg-black/40 backdrop-blur-xl">
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-[inherit] p-6">
           <div className="flex flex-col items-center gap-3 animate-in zoom-in duration-300">
-            <div className="w-16 h-16 rounded-full bg-cyan-500/20 flex items-center justify-center border border-cyan-500/30">
-              <Lock size={32} className="text-cyan-500" />
+            <div className="w-14 h-14 rounded-full bg-cyan-500/15 flex items-center justify-center border border-cyan-500/30">
+              <Lock size={28} className="text-cyan-500" />
             </div>
             <div className="text-center">
               <p className="text-lg font-bold text-slate-900 dark:text-white leading-tight">Question Locked</p>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Ask Sila a question to reveal what others asked!</p>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">Ask Sila a question to reveal what others asked!</p>
             </div>
           </div>
         </div>
       )}
 
-      <div className={isLocked ? "blur-md pointer-events-none select-none" : ""}>
+      <div className={isLocked ? "blur-md opacity-35 pointer-events-none select-none" : ""}>
         {isSingleView && <QuestionSEO question={q.question} answer={designWithAnswer?.answerText || designWithAnswer?.text} />}
         
         <div className="flex items-center justify-between mb-3">
@@ -445,7 +444,7 @@ export function QuestionCard({ q, designs, comments, onAddComment, likedQuestion
         qId={q.id}
         timeAgo={timeAgo}
       />
-    </div>
+    </GlassCard>
   );
 }
 
