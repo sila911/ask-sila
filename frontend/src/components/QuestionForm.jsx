@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
-import { Shuffle } from "iconsax-react";
+import { Shuffle, Send2, Refresh } from "iconsax-react";
 import { Telegram } from "developer-icons";
 import { motion } from "framer-motion";
-import { GlassActionButton, GlassButton } from "@/components/liquid-glass";
+import { GlassButton } from "@/components/liquid-glass";
 import { toast } from "@/components/liquid-glass/glass-toast";
 import { checkRateLimit, recordSubmission, validateQuestionText } from "../lib/spamFilter";
 import { apiRequest } from "../lib/apiClient";
@@ -35,6 +35,7 @@ export default function QuestionForm({ onSuccess, onSubmitQuestion }) {
   const [notifyHandle, setNotifyHandle] = useState("");
   const [showNotifyModal, setShowNotifyModal] = useState(false);
   const [formError, setFormError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [placeholder, setPlaceholder] = useState("");
   const [isShuffling, setIsShuffling] = useState(false);
   const typingRef = useRef(null);
@@ -120,11 +121,15 @@ export default function QuestionForm({ onSuccess, onSubmitQuestion }) {
     setQuestion(e.target.value);
   };
 
-  const submitQuestionAsync = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
     setFormError("");
     const nextQuestion = question.trim();
     if (!nextQuestion) {
-      throw new Error("Please write a question first.");
+      setFormError("Please write a question first.");
+      return;
     }
 
     const rateCheck = checkRateLimit();
@@ -134,7 +139,7 @@ export default function QuestionForm({ onSuccess, onSubmitQuestion }) {
         "You've asked 3 questions recently. Please slow down and try again in ~10 min.";
       setFormError(msg);
       toast.warning("Slow down a moment", { description: msg });
-      throw new Error(msg);
+      return;
     }
 
     const textCheck = validateQuestionText(nextQuestion);
@@ -142,12 +147,13 @@ export default function QuestionForm({ onSuccess, onSubmitQuestion }) {
       const errorMsg = textCheck.error || "Please enter a valid question.";
       setFormError(errorMsg);
       toast.error("Invalid question", { description: errorMsg });
-      throw new Error(errorMsg);
+      return;
     }
 
     const rawHandle = notifyHandle.replace(/\s+/g, "").replace(/^@+/, "").trim();
     const cleanNotifyHandle = rawHandle ? `@${rawHandle}` : null;
 
+    setIsSubmitting(true);
     try {
       if (onSubmitQuestion) {
         await onSubmitQuestion(nextQuestion, cleanNotifyHandle);
@@ -170,39 +176,34 @@ export default function QuestionForm({ onSuccess, onSubmitQuestion }) {
         error?.message || "Cannot save question right now. Please try again.";
       setFormError(errMsg);
       toast.error("Could not send question", { description: errMsg });
-      throw error;
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="mt-4 flex flex-col gap-3">
-      {/* Question Text Area */}
+    <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-2.5">
+      {/* Question Text Area with corner icon buttons */}
       <div className="relative">
         <textarea
           id="question"
           name="question"
           value={question}
           onChange={handleTextChange}
-          rows={4}
+          rows={5}
           placeholder={placeholder}
-          className="w-full rounded-3xl p-4 sm:p-5 bg-white/70 dark:bg-slate-900/40 hover:dark:bg-slate-900/50 focus:dark:bg-slate-900/60 backdrop-blur-2xl border border-white/80 dark:border-white/15 focus:outline-none resize-none text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400/60 focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/60 transition-all cause-medium text-sm sm:text-base leading-relaxed"
+          className="block w-full rounded-3xl p-4 sm:p-5 pb-16 sm:pb-16 bg-white/70 dark:bg-slate-900/40 hover:dark:bg-slate-900/50 focus:dark:bg-slate-900/60 backdrop-blur-2xl border border-white/80 dark:border-white/15 focus:outline-none resize-none text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400/60 focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/60 transition-all cause-medium text-sm sm:text-base leading-relaxed"
         />
-        {formError && (
-          <p className="mt-1.5 px-2 text-xs font-medium text-rose-500 dark:text-rose-400">
-            {formError}
-          </p>
-        )}
-      </div>
 
-      {/* Uniform 40px (md) Liquid Glass Control Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        {/* Shuffle Random Prompt Button (bottom-left) */}
+        <div className="absolute bottom-3 left-3 z-10">
           <GlassButton
             type="button"
             size="md"
             onClick={handleShuffle}
             aria-label="Random question inspiration"
-            className="w-10 !px-0"
+            title="Random question inspiration"
+            className="w-10 px-0!"
           >
             <motion.span
               animate={isShuffling ? { rotate: 360 } : { rotate: 0 }}
@@ -212,37 +213,50 @@ export default function QuestionForm({ onSuccess, onSubmitQuestion }) {
               <Shuffle />
             </motion.span>
           </GlassButton>
-
-          <GlassButton
-            type="button"
-            size="md"
-            icon={<Telegram className="size-4 shrink-0" />}
-            iconPosition="start"
-            onClick={() => {
-              sounds.playClick();
-              setShowNotifyModal(true);
-            }}
-            material={notifyHandle ? "tinted" : "clear"}
-            className={notifyHandle ? "bg-cyan-500/20 text-cyan-800 dark:text-cyan-200" : ""}
-          >
-            {notifyHandle || "Notify me"}
-          </GlassButton>
         </div>
 
-        {/* Single primary async action button for the home screen */}
-        <GlassActionButton
-          size="md"
-          material="tinted"
-          className="bg-cyan-500 text-white"
-          pendingLabel="Sending"
-          successLabel="Sent"
-          errorLabel="Send"
-          resetAfter={2200}
-          disabled={!question.trim()}
-          onAction={submitQuestionAsync}
+        {/* Icon-Only Send Button (bottom-right) */}
+        <div className="absolute bottom-3 right-3 z-10">
+          <GlassButton
+            type="submit"
+            size="md"
+            material="tinted"
+            disabled={isSubmitting || !question.trim()}
+            aria-label="Send question"
+            title="Send question"
+            className="w-10 px-0! bg-cyan-500 text-white"
+          >
+            {isSubmitting ? (
+              <Refresh className="animate-spin" />
+            ) : (
+              <Send2 className="-translate-x-[1px] translate-y-[1px]" />
+            )}
+          </GlassButton>
+        </div>
+      </div>
+
+      {formError && (
+        <p className="px-2 text-xs font-medium text-rose-500 dark:text-rose-400">
+          {formError}
+        </p>
+      )}
+
+      {/* Centered Compact "Notify me" Pill */}
+      <div className="flex justify-center">
+        <GlassButton
+          type="button"
+          size="sm"
+          icon={<Telegram className="size-3.5 shrink-0" />}
+          iconPosition="start"
+          onClick={() => {
+            sounds.playClick();
+            setShowNotifyModal(true);
+          }}
+          material={notifyHandle ? "tinted" : "clear"}
+          className={notifyHandle ? "bg-cyan-500/20 text-cyan-800 dark:text-cyan-200" : ""}
         >
-          Send
-        </GlassActionButton>
+          {notifyHandle || "Notify me"}
+        </GlassButton>
       </div>
 
       <NotifySheetModal
@@ -256,6 +270,6 @@ export default function QuestionForm({ onSuccess, onSubmitQuestion }) {
           else toast.error(msg);
         }}
       />
-    </div>
+    </form>
   );
 }
