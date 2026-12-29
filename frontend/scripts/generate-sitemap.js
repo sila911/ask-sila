@@ -8,7 +8,7 @@ const __dirname = path.dirname(__filename);
 // You can set these in your environment or a .env file
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY;
-const BASE_URL = 'https://asksila.vercel.app'; // Update this to your production URL
+const BASE_URL = (process.env.SITE_URL || (process.env.CLIENT_URL || '').split(',')[0] || 'https://ask.silasem.me').trim().replace(/\/+$/, '');
 
 async function generateSitemap() {
   if (!SUPABASE_URL || !SUPABASE_KEY) {

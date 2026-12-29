@@ -28,11 +28,16 @@ const corsOptions = {
 
     const cleanOrigin = origin.replace(/\/+$/, "");
 
-    // 2. Allow explicitly configured CLIENT_URL(s) (supports comma-separated list and trims trailing slashes)
+    // 2. Allow explicitly configured CLIENT_URL(s) (supports comma-separated list, trims trailing slashes, adds protocol if omitted)
     const configuredOrigins = (process.env.CLIENT_URL || "")
       .split(",")
       .map((url) => url.trim().replace(/\/+$/, ""))
-      .filter(Boolean);
+      .filter(Boolean)
+      .map((url) => {
+        if (/^https?:\/\//i.test(url)) return url;
+        const isLocal = url.startsWith("localhost") || url.startsWith("127.0.0.1");
+        return `${isLocal ? "http" : "https"}://${url}`;
+      });
 
     if (configuredOrigins.includes(cleanOrigin)) {
       return callback(null, true);
@@ -53,6 +58,7 @@ const corsOptions = {
       }
     }
 
+    console.warn("[CORS] Blocked origin:", cleanOrigin);
     return callback(null, false);
   },
   credentials: true,

@@ -7,7 +7,7 @@ export default function Footer() {
   const socialLinks = [
     {
       icon: <Chrome className="w-5 h-5" />,
-      href: "https://ask-sila-anything.vercel.app",
+      href: "https://ask.silasem.me",
       label: "Website",
     },
     {

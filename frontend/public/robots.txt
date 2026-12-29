@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://asksila.vercel.app/sitemap.xml
+Sitemap: https://ask.silasem.me/sitemap.xml
