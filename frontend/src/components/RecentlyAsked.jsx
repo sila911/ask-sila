@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Tag, Message, Eye, Send2, Lock } from "iconsax-react";
+import { Tag, Message, Eye, Send2 } from "iconsax-react";
 import { motion } from "framer-motion";
 import { GlassBadge, GlassCard, GlassTabs } from "@/components/liquid-glass";
 import ShareModal from "./ShareModal";
@@ -259,10 +259,14 @@ export function QuestionCard({ q, designs, comments, onAddComment, likedQuestion
     >
       {isLocked && (
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-[inherit] p-6">
-          <div className="flex flex-col items-center gap-3 animate-in zoom-in duration-300">
-            <div className="w-14 h-14 rounded-full bg-cyan-500/15 flex items-center justify-center border border-cyan-500/30">
-              <Lock size={28} className="text-cyan-500" />
-            </div>
+          <div className="flex flex-col items-center gap-2 animate-in zoom-in duration-300">
+            <img
+              src="/icons/3d/unlock_question_3d.png"
+              alt="Unlock question"
+              loading="eager"
+              decoding="async"
+              className="w-24 h-24 sm:w-28 sm:h-28 object-contain select-none pointer-events-none drop-shadow-[0_10px_20px_rgba(6,182,212,0.28)]"
+            />
             <div className="text-center">
               <p className="text-lg font-bold text-slate-900 dark:text-white leading-tight">Question Locked</p>
               <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">Ask Sila a question to reveal what others asked!</p>
