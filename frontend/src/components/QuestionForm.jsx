@@ -1,15 +1,15 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
-import { Shuffle, Send2, Refresh, CloseCircle, Warning2 } from 'iconsax-react'
-import { Telegram } from 'developer-icons'
-import { motion, AnimatePresence } from 'framer-motion'
-import { checkRateLimit, recordSubmission, validateQuestionText } from '../lib/spamFilter'
-import { apiRequest } from '../lib/apiClient'
-import Toast from './ui/Toast'
-import NotifySheetModal from './modals/NotifySheetModal'
-import { sounds } from '../utils/soundEffects'
+import { useState, useRef, useEffect } from "react";
+import { Shuffle } from "iconsax-react";
+import { Telegram } from "developer-icons";
+import { motion } from "framer-motion";
+import { GlassActionButton, GlassButton } from "@/components/liquid-glass";
+import { toast } from "@/components/liquid-glass/glass-toast";
+import { checkRateLimit, recordSubmission, validateQuestionText } from "../lib/spamFilter";
+import { apiRequest } from "../lib/apiClient";
+import NotifySheetModal from "./modals/NotifySheetModal";
+import { sounds } from "../utils/soundEffects";
 
 const QUESTIONS = [
-  // --- General & Core Prompts ---
   "What motivates you every day?",
   "What is the first thing you notice about someone when you meet them? 👁️",
   "What is a 'red flag' in a partner that you secretly like? 🚩",
@@ -17,8 +17,6 @@ const QUESTIONS = [
   "What's your favorite way to spend a weekend?",
   "What advice would you give your younger self?",
   "What is something people don't know about you?",
-
-  // --- General Relationship & Dating Prompts ---
   "What’s your absolute biggest dealbreaker in a relationship?",
   "What is your idea of a perfect, low-key date night? 🕯️",
   "Do you believe in love at first sight, or does it take time to build? 💘",
@@ -29,38 +27,29 @@ const QUESTIONS = [
   "What's a hobby or interest you would love to share with a partner? 🎨",
   "In your opinion, what is the key to maintaining a strong long-term relationship?",
   "Are you the type to fall fast and hard, or do you take things slow and steady? 🐢",
-  "What is a green flag in a person that immediately makes them more attractive? 💚"
+  "What is a green flag in a person that immediately makes them more attractive? 💚",
 ];
 
 export default function QuestionForm({ onSuccess, onSubmitQuestion }) {
-  const [question, setQuestion] = useState('')
-  const [notifyHandle, setNotifyHandle] = useState('')
-  const [showNotifyModal, setShowNotifyModal] = useState(false)
-  const [formError, setFormError] = useState('')
-  const [toast, setToast] = useState(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const [placeholder, setPlaceholder] = useState('')
-  const [isShuffling, setIsShuffling] = useState(false)
-  const typingRef = useRef(null)
+  const [question, setQuestion] = useState("");
+  const [notifyHandle, setNotifyHandle] = useState("");
+  const [showNotifyModal, setShowNotifyModal] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [placeholder, setPlaceholder] = useState("");
+  const [isShuffling, setIsShuffling] = useState(false);
+  const typingRef = useRef(null);
 
-  const handleCloseToast = useCallback(() => {
-    setToast(null)
-  }, [])
-
-  // Clear typing animation timer on unmount
   useEffect(() => {
     return () => {
-      if (typingRef.current) {
-        clearInterval(typingRef.current)
-      }
-    }
-  }, [])
+      if (typingRef.current) clearInterval(typingRef.current);
+    };
+  }, []);
 
   // Auto-cycling placeholder typing animation
   useEffect(() => {
     const texts = [
       "Ask Sila anything...",
-      "Something in your mind to ask Sila?...",
+      "Something on your mind to ask Sila?...",
     ];
     let textIndex = 0;
     let charIndex = 0;
@@ -69,7 +58,6 @@ export default function QuestionForm({ onSuccess, onSubmitQuestion }) {
 
     const type = () => {
       const currentText = texts[textIndex];
-      
       if (isDeleting) {
         setPlaceholder(currentText.substring(0, charIndex - 1));
         charIndex--;
@@ -79,16 +67,14 @@ export default function QuestionForm({ onSuccess, onSubmitQuestion }) {
       }
 
       let speed = isDeleting ? 30 : 60;
-
       if (!isDeleting && charIndex === currentText.length) {
-        speed = 2200; // Pause at end of text
+        speed = 2200;
         isDeleting = true;
       } else if (isDeleting && charIndex === 0) {
         isDeleting = false;
         textIndex = (textIndex + 1) % texts.length;
-        speed = 400; // Pause before starting next text
+        speed = 400;
       }
-
       timeoutId = setTimeout(type, speed);
     };
 
@@ -98,213 +84,165 @@ export default function QuestionForm({ onSuccess, onSubmitQuestion }) {
 
   const handleShuffle = () => {
     sounds.playClick();
-    if (typingRef.current) {
-      clearInterval(typingRef.current)
-    }
-    setIsShuffling(true)
-    setFormError('')
+    if (typingRef.current) clearInterval(typingRef.current);
+    setIsShuffling(true);
+    setFormError("");
 
-    let randomQuestion = QUESTIONS[Math.floor(Math.random() * QUESTIONS.length)]
+    let randomQuestion = QUESTIONS[Math.floor(Math.random() * QUESTIONS.length)];
     if (randomQuestion === question && QUESTIONS.length > 1) {
-      randomQuestion = QUESTIONS.find(q => q !== question) || randomQuestion
+      randomQuestion = QUESTIONS.find((q) => q !== question) || randomQuestion;
     }
 
-    setQuestion('')
-    let currentText = ''
-    let charIndex = 0
+    setQuestion("");
+    let currentText = "";
+    let charIndex = 0;
 
     typingRef.current = setInterval(() => {
       if (charIndex < randomQuestion.length) {
-        currentText += randomQuestion[charIndex]
-        setQuestion(currentText)
-        charIndex++
+        currentText += randomQuestion[charIndex];
+        setQuestion(currentText);
+        charIndex++;
       } else {
-        clearInterval(typingRef.current)
-        typingRef.current = null
-        setIsShuffling(false)
+        clearInterval(typingRef.current);
+        typingRef.current = null;
+        setIsShuffling(false);
       }
-    }, 18)
-  }
+    }, 18);
+  };
 
   const handleTextChange = (e) => {
     if (typingRef.current) {
-      clearInterval(typingRef.current)
-      typingRef.current = null
-      setIsShuffling(false)
+      clearInterval(typingRef.current);
+      typingRef.current = null;
+      setIsShuffling(false);
     }
-    if (formError) setFormError('')
-    setQuestion(e.target.value)
-  }
+    if (formError) setFormError("");
+    setQuestion(e.target.value);
+  };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setFormError('')
+  const submitQuestionAsync = async () => {
+    setFormError("");
+    const nextQuestion = question.trim();
+    if (!nextQuestion) {
+      throw new Error("Please write a question first.");
+    }
 
-    const nextQuestion = question.trim()
-    if (!nextQuestion) return
-
-    // 1. Rate Limiting Check
-    const rateCheck = checkRateLimit()
+    const rateCheck = checkRateLimit();
     if (!rateCheck.allowed) {
-      const msg = rateCheck.message || "You've asked 3 questions recently. Please slow down and try again in ~10 min."
-      setFormError(msg)
-      setToast({
-        type: 'warning',
-        message: msg,
-      })
-      return
+      const msg =
+        rateCheck.message ||
+        "You've asked 3 questions recently. Please slow down and try again in ~10 min.";
+      setFormError(msg);
+      toast.warning("Slow down a moment", { description: msg });
+      throw new Error(msg);
     }
 
-    // 2. Anti-Spam & Toxicity Validation
-    const textCheck = validateQuestionText(nextQuestion)
+    const textCheck = validateQuestionText(nextQuestion);
     if (!textCheck.isValid) {
-      const errorMsg = textCheck.error || 'Please enter a valid question.'
-      setFormError(errorMsg)
-      setToast({
-        type: 'error',
-        message: errorMsg,
-      })
-      return
+      const errorMsg = textCheck.error || "Please enter a valid question.";
+      setFormError(errorMsg);
+      toast.error("Invalid question", { description: errorMsg });
+      throw new Error(errorMsg);
     }
 
-    const rawHandle = notifyHandle.replace(/\s+/g, '').replace(/^@+/, '').trim()
-    const cleanNotifyHandle = rawHandle ? `@${rawHandle}` : null
-
-    if (onSubmitQuestion) {
-      setIsLoading(true)
-      try {
-        await onSubmitQuestion(nextQuestion, cleanNotifyHandle)
-        recordSubmission()
-        sounds.playSuccess()
-        setQuestion('')
-        setNotifyHandle('')
-        setShowNotifyModal(false)
-        setToast(null)
-        onSuccess()
-      } catch (error) {
-        console.error(error)
-        const errMsg = 'Cannot save question right now. Please try again.'
-        setFormError(errMsg)
-        setToast({
-          type: 'error',
-          title: 'Error',
-          detail: errMsg,
-        })
-      } finally {
-        setIsLoading(false)
-      }
-      return
-    }
-
-    setIsLoading(true)
+    const rawHandle = notifyHandle.replace(/\s+/g, "").replace(/^@+/, "").trim();
+    const cleanNotifyHandle = rawHandle ? `@${rawHandle}` : null;
 
     try {
-      await apiRequest('/questions', {
-        method: 'POST',
-        body: { question: nextQuestion, notifyHandle: cleanNotifyHandle }
-      })
+      if (onSubmitQuestion) {
+        await onSubmitQuestion(nextQuestion, cleanNotifyHandle);
+      } else {
+        await apiRequest("/questions", {
+          method: "POST",
+          body: { question: nextQuestion, notifyHandle: cleanNotifyHandle },
+        });
+      }
 
-      recordSubmission()
-      setQuestion('')
-      setNotifyHandle('')
-      setShowNotifyInput(false)
-      setToast(null)
-      onSuccess()
+      recordSubmission();
+      sounds.playSuccess();
+      setQuestion("");
+      setNotifyHandle("");
+      setShowNotifyModal(false);
+      onSuccess();
     } catch (error) {
-      console.error(error)
-      const errDetail = error.message || 'Cannot reach server. Please check your connection and try again.'
-      setFormError(errDetail)
-      setToast({
-        type: 'error',
-        title: 'Connection Error',
-        detail: errDetail,
-      })
-    } finally {
-      setIsLoading(false)
+      console.error(error);
+      const errMsg =
+        error?.message || "Cannot save question right now. Please try again.";
+      setFormError(errMsg);
+      toast.error("Could not send question", { description: errMsg });
+      throw error;
     }
-  }
+  };
 
   return (
-    <>
-      <Toast toast={toast} onClose={handleCloseToast} duration={6000} />
-      <form onSubmit={handleSubmit} className="mt-4 flex flex-col">
-        {/* Question Text Area */}
-        <div className="relative group mb-2">
+    <div className="mt-4 flex flex-col gap-3">
+      {/* Question Text Area */}
+      <div className="relative">
         <textarea
           id="question"
           name="question"
           value={question}
           onChange={handleTextChange}
-          rows="5"
+          rows={4}
           placeholder={placeholder}
-          className="w-full rounded-3xl p-4 px-14 bg-white/70 dark:bg-slate-800/35 hover:dark:bg-slate-800/45 focus:dark:bg-slate-800/50 backdrop-blur-2xl border border-white/80 dark:border-white/25 hover:dark:border-white/15 focus:outline-none resize-none text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400/60 focus:ring-2 focus:ring-cyan-300/40 dark:focus:ring-cyan-500/30 focus:border-cyan-400 dark:focus:border-cyan-400/50 focus:shadow-[0_0_20px_rgba(34,211,238,0.2)] transition-all cause-medium"
+          className="w-full rounded-3xl p-4 sm:p-5 bg-white/70 dark:bg-slate-900/40 hover:dark:bg-slate-900/50 focus:dark:bg-slate-900/60 backdrop-blur-2xl border border-white/80 dark:border-white/15 focus:outline-none resize-none text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400/60 focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/60 transition-all cause-medium text-sm sm:text-base leading-relaxed"
         />
-
-        {/* Shuffle Random Prompt Button */}
-        <button
-          type="button"
-          onClick={handleShuffle}
-          className="absolute bottom-3 left-3 w-10 h-10 flex items-center justify-center rounded-full
-             bg-white/85 dark:bg-white/10 text-slate-700 dark:text-slate-100 border border-slate-200/80 dark:border-white/15
-             hover:scale-105 active:scale-95 transition-all duration-200 shadow-sm cursor-pointer backdrop-blur-md"
-          title="Random Question Inspiration"
-        >
-          <motion.div
-            animate={isShuffling ? { rotate: 360 } : { rotate: 0 }}
-            transition={{ duration: 0.6, ease: "easeInOut" }}
-            className="flex items-center justify-center"
-          >
-            <Shuffle size={16} />
-          </motion.div>
-        </button>
-
-        {/* Submit Button */}
-        <button
-          type="submit"
-          disabled={isLoading || !question.trim()}
-          className="absolute bottom-3 right-3 w-10 h-10 flex items-center justify-center rounded-full
-             bg-cyan-500 hover:bg-cyan-400 text-white
-             hover:scale-110 active:scale-90 transition-all duration-200 shadow-lg shadow-cyan-500/25 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
-        >
-          {isLoading ? (
-            <Refresh size={16} className="animate-spin" />
-          ) : (
-            <Send2 size={15} className="translate-x-[-1px] translate-y-[1px]" />
-          )}
-        </button>
+        {formError && (
+          <p className="mt-1.5 px-2 text-xs font-medium text-rose-500 dark:text-rose-400">
+            {formError}
+          </p>
+        )}
       </div>
 
-      {/* Centered "Notify me" Button Container (Zero margin-top) */}
-      <div className="w-full flex items-center justify-center m-0 p-0">
-        {!notifyHandle ? (
-          <button
+      {/* Uniform 40px (md) Liquid Glass Control Row */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <GlassButton
             type="button"
-            onClick={() => setShowNotifyModal(true)}
-            className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 bg-white/40 dark:bg-white/5 hover:bg-white/60 dark:hover:bg-white/10 border border-slate-200/60 dark:border-white/10 rounded-full px-3.5 py-1.5 transition-all duration-200 shadow-sm cursor-pointer font-medium active:scale-95"
+            size="md"
+            onClick={handleShuffle}
+            aria-label="Random question inspiration"
+            className="w-10 !px-0"
           >
-            <Telegram size={14} className="shrink-0" />
-            <span>Notify me</span>
-          </button>
-        ) : (
-          <div className="inline-flex items-center gap-2 bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 rounded-full pl-3 pr-1.5 py-1 text-xs shadow-sm">
-            <Telegram size={13} className="shrink-0" />
-            <button
-              type="button"
-              onClick={() => setShowNotifyModal(true)}
-              className="hover:underline cursor-pointer font-semibold"
+            <motion.span
+              animate={isShuffling ? { rotate: 360 } : { rotate: 0 }}
+              transition={{ duration: 0.6, ease: "easeInOut" }}
+              className="inline-flex items-center justify-center"
             >
-              {notifyHandle}
-            </button>
-            <button
-              type="button"
-              onClick={() => setNotifyHandle("")}
-              className="text-slate-400 hover:text-rose-500 p-0.5 rounded-full transition-colors"
-              title="Remove notification"
-            >
-              <CloseCircle size={14} />
-            </button>
-          </div>
-        )}
+              <Shuffle />
+            </motion.span>
+          </GlassButton>
+
+          <GlassButton
+            type="button"
+            size="md"
+            icon={<Telegram className="size-4 shrink-0" />}
+            iconPosition="start"
+            onClick={() => {
+              sounds.playClick();
+              setShowNotifyModal(true);
+            }}
+            material={notifyHandle ? "tinted" : "clear"}
+            className={notifyHandle ? "bg-cyan-500/20 text-cyan-800 dark:text-cyan-200" : ""}
+          >
+            {notifyHandle || "Notify me"}
+          </GlassButton>
+        </div>
+
+        {/* Single primary async action button for the home screen */}
+        <GlassActionButton
+          size="md"
+          material="tinted"
+          className="bg-cyan-500 text-white"
+          pendingLabel="Sending"
+          successLabel="Sent"
+          errorLabel="Send"
+          resetAfter={2200}
+          disabled={!question.trim()}
+          onAction={submitQuestionAsync}
+        >
+          Send
+        </GlassActionButton>
       </div>
 
       <NotifySheetModal
@@ -312,10 +250,12 @@ export default function QuestionForm({ onSuccess, onSubmitQuestion }) {
         onClose={() => setShowNotifyModal(false)}
         initialHandle={notifyHandle}
         onSaveHandle={(handle) => setNotifyHandle(handle)}
-        onShowToast={(msg, type) => setToast({ message: msg, type: type || 'error' })}
+        onShowToast={(msg, type) => {
+          if (type === "success") toast.success(msg);
+          else if (type === "info") toast.info(msg);
+          else toast.error(msg);
+        }}
       />
-    </form>
-    </>
-  )
+    </div>
+  );
 }
-

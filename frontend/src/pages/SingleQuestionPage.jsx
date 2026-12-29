@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Heart, Send2, Refresh, Message, ArrowLeft2, Share } from "iconsax-react";
+import { Send2, Refresh, Message, ArrowLeft2, Share } from "iconsax-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { GlassButton } from "@/components/liquid-glass";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { QuestionCard } from "../components/RecentlyAsked";
 import ReactionButton from "../components/ReactionButton";
 import { sounds } from "../utils/soundEffects";
@@ -224,23 +226,27 @@ export default function SingleQuestionPage({
     <div className="flex flex-col gap-6 w-full max-w-2xl mx-auto pt-2 pb-12 px-0">
 
       {/* ── 1. Back Button Wrapper ── */}
-      <div className="w-full flex items-center justify-between">
-        <button
+      <div className="w-full flex items-center justify-between gap-2">
+        <GlassButton
+          size="md"
+          icon={<ArrowLeft2 />}
+          iconPosition="start"
           onClick={() => navigate(-1)}
-          className="group flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/60 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:text-cyan-500 dark:hover:text-cyan-400 transition-all font-semibold text-sm backdrop-blur-xl cursor-pointer shadow-sm active:scale-95"
         >
-          <ArrowLeft2 size={18} className="group-hover:-translate-x-0.5 transition-transform" />
-          <span>Back</span>
-        </button>
+          Back
+        </GlassButton>
 
-        {/* Share button */}
-        <button
-          onClick={handleShare}
-          className="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/60 dark:bg-white/5 hover:bg-cyan-500/10 border border-slate-200/80 dark:border-white/10 hover:border-cyan-500/30 text-slate-700 dark:text-slate-200 hover:text-cyan-500 transition-all font-semibold text-xs backdrop-blur-xl cursor-pointer shadow-sm active:scale-95"
+        <GlassButton
+          size="md"
+          icon={<Share />}
+          iconPosition="start"
+          onClick={() => {
+            handleShare();
+            toast.success("Link copied to clipboard");
+          }}
         >
-          <Share size={15} />
-          <span>{copied ? "Link copied!" : "Share Question"}</span>
-        </button>
+          {copied ? "Copied" : "Share"}
+        </GlassButton>
       </div>
 
       {/* ── 2. Question through Comments Section Wrapper ── */}
@@ -287,12 +293,14 @@ export default function SingleQuestionPage({
         <p className="text-sm text-slate-500 dark:text-slate-400 mb-4 max-w-xs mx-auto">
           Ask Sila anything anonymously and get a styled personal answer!
         </p>
-        <button
+        <GlassButton
+          size="lg"
+          material="tinted"
+          className="bg-cyan-500 text-white"
           onClick={() => navigate("/")}
-          className="px-6 py-2.5 bg-cyan-500 hover:bg-cyan-400 text-white rounded-xl font-bold transition-all active:scale-95 shadow-lg shadow-cyan-500/20 cursor-pointer"
         >
-          Ask a Question →
-        </button>
+          Ask a Question
+        </GlassButton>
       </div>
     </div>
   );

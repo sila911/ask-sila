@@ -1,44 +1,48 @@
 import React, { useRef, useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
-import { Heart, Tag, Message, Eye, Send2, Lock, Check, ArrowDown2, AttachSquare } from "iconsax-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Tag, Message, Eye, Send2, Lock } from "iconsax-react";
+import { motion } from "framer-motion";
+import { GlassBadge, GlassTabs } from "@/components/liquid-glass";
 import ShareModal from "./ShareModal";
 import CommentModal from "./CommentModal";
 import CoverBanner from "./CoverBanner";
 import Profile from "./Profile";
 import QuestionForm from "./QuestionForm";
 import FAQSection from "./FAQSection";
-import ReactionButton, { getEmojiForType, triggerEmojiBurst, REACTION_TYPES } from "./ReactionButton";
+import ReactionButton from "./ReactionButton";
 import { sounds } from "../utils/soundEffects";
 
 function QuestionSEO({ question, answer }) {
   const title = question ? `"${question}" - Ask Sila` : "Ask Sila Anything";
-  const description = answer 
-    ? `Sila's answer: ${answer.substring(0, 150)}...` 
-    : question 
+  const description = answer
+    ? `Sila's answer: ${answer.substring(0, 150)}...`
+    : question
       ? `Check out this question: "${question.substring(0, 150)}..."`
-      : "Ask Sila anything and get the real answer for himsefl!";
-  
-  const structuredData = question ? {
-    "@context": "https://schema.org",
-    "@type": "QAPage",
-    "mainEntity": {
-      "@type": "Question",
-      "name": question,
-      "text": question,
-      "answerCount": answer ? 1 : 0,
-      "acceptedAnswer": answer ? {
-        "@type": "Answer",
-        "text": answer,
-        "upvoteCount": 1,
-        "url": window.location.href
-      } : undefined
-    }
-  } : null;
+      : "Ask Sila anything and get real answers!";
+
+  const structuredData = question
+    ? {
+        "@context": "https://schema.org",
+        "@type": "QAPage",
+        mainEntity: {
+          "@type": "Question",
+          name: question,
+          text: question,
+          answerCount: answer ? 1 : 0,
+          acceptedAnswer: answer
+            ? {
+                "@type": "Answer",
+                text: answer,
+                upvoteCount: 1,
+                url: window.location.href,
+              }
+            : undefined,
+        },
+      }
+    : null;
 
   return (
-    <Helmet>
+    <>
       <title>{title}</title>
       <meta name="description" content={description} />
       <meta property="og:title" content={title} />
@@ -46,11 +50,9 @@ function QuestionSEO({ question, answer }) {
       <meta property="og:type" content="article" />
       <meta property="twitter:card" content="summary_large_image" />
       {structuredData && (
-        <script type="application/ld+json">
-          {JSON.stringify(structuredData)}
-        </script>
+        <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
       )}
-    </Helmet>
+    </>
   );
 }
 
@@ -289,10 +291,7 @@ export function QuestionCard({ q, designs, comments, onAddComment, likedQuestion
           </Link>
           <div className="flex items-center gap-2">
             {!isSingleView && q.is_pinned && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 shadow-sm">
-                <AttachSquare size={12} variant="Bold" />
-                <span>Pinned</span>
-              </span>
+              <GlassBadge className="bg-amber-500 text-white">Pinned</GlassBadge>
             )}
             <div className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-cyan-500/10 dark:bg-cyan-500/15 border border-cyan-500/20 dark:border-cyan-400/25 text-cyan-700 dark:text-cyan-300 whitespace-nowrap font-bold shadow-sm backdrop-blur-md">
               <span>{tags[tagIndex]}</span>
@@ -471,111 +470,28 @@ export default function RecentlyAsked({
 
       {questions.length > 0 && (
         <div className="w-full md:max-w-2xl mx-auto flex flex-col gap-4 p-0 sm:p-1 overflow-visible">
-          <div className="relative z-50 w-full flex items-center justify-between px-1 mb-2">
+          <div className="relative z-40 w-full flex flex-wrap items-center justify-between gap-2 px-1 mb-1">
             <h2 className="text-xl font-bold flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
               Recently Asked
             </h2>
-            
-            <div className="relative inline-block text-left">
-              <button
-                type="button"
-                onClick={() => setIsFilterOpen(!isFilterOpen)}
-                className="inline-flex items-center justify-between gap-2 bg-[color:var(--icon-chip)] text-[color:var(--app-text)] border border-[color:var(--card-border)] rounded-xl px-3 py-1.5 text-xs font-medium backdrop-blur-md transition-all duration-200 hover:bg-[color:var(--icon-chip-hover)]"
-              >
-                <span>
-                  {filterMode === "all" && "All"}
-                  {filterMode === "top" && "Top React"}
-                  {filterMode === "top_views" && "Top Views"}
-                  {filterMode === "oldest" && "Oldest"}
-                </span>
-                <ArrowDown2
-                  className={`w-3 h-3 transition-transform duration-200 ${isFilterOpen ? "rotate-180" : ""}`}
-                  size={12}
-                />
-              </button>
 
-              <AnimatePresence>
-                {isFilterOpen && (
-                  <motion.div 
-                    key="filter-backdrop"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="fixed inset-0 z-[90]" 
-                    onClick={() => setIsFilterOpen(false)}
-                  />
-                )}
-                
-                {isFilterOpen && (
-                  <motion.div 
-                    key="filter-dropdown"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 20 }}
-                    transition={{ duration: 0.2, ease: "easeOut" }}
-                    className="glass-shell absolute right-0 top-full mt-1.5 w-36 rounded-xl p-1 flex flex-col gap-0.5 z-[100] animate-in fade-in slide-in-from-top-2 duration-150"
-                  >
-                    <button
-                      onClick={() => {
-                        setFilterMode("all");
-                        setIsFilterOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs rounded-lg transition-all font-medium ${
-                        filterMode === "all" 
-                          ? "bg-cyan-500/10 text-cyan-600 dark:bg-cyan-500/20 dark:text-cyan-400" 
-                          : "text-[color:var(--app-text)] opacity-80 hover:opacity-100 hover:bg-[color:var(--icon-chip-hover)]"
-                      }`}
-                    >
-                      <span>All</span>
-                      {filterMode === "all" && <Check size={14} className="shrink-0" />}
-                    </button>
-                    <button
-                      onClick={() => {
-                        setFilterMode("top");
-                        setIsFilterOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs rounded-lg transition-all font-medium ${
-                        filterMode === "top" 
-                          ? "bg-cyan-500/10 text-cyan-600 dark:bg-cyan-500/20 dark:text-cyan-400" 
-                          : "text-[color:var(--app-text)] opacity-80 hover:opacity-100 hover:bg-[color:var(--icon-chip-hover)]"
-                      }`}
-                    >
-                      <span>Top React</span>
-                      {filterMode === "top" && <Check size={14} className="shrink-0" />}
-                    </button>
-                    <button
-                      onClick={() => {
-                        setFilterMode("top_views");
-                        setIsFilterOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs rounded-lg transition-all font-medium ${
-                        filterMode === "top_views" 
-                          ? "bg-cyan-500/10 text-cyan-600 dark:bg-cyan-500/20 dark:text-cyan-400" 
-                          : "text-[color:var(--app-text)] opacity-80 hover:opacity-100 hover:bg-[color:var(--icon-chip-hover)]"
-                      }`}
-                    >
-                      <span>Top Views</span>
-                      {filterMode === "top_views" && <Check size={14} className="shrink-0" />}
-                    </button>
-                    <button
-                      onClick={() => {
-                        setFilterMode("oldest");
-                        setIsFilterOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs rounded-lg transition-all font-medium ${
-                        filterMode === "oldest" 
-                          ? "bg-cyan-500/10 text-cyan-600 dark:bg-cyan-500/20 dark:text-cyan-400" 
-                          : "text-[color:var(--app-text)] opacity-80 hover:opacity-100 hover:bg-[color:var(--icon-chip-hover)]"
-                      }`}
-                    >
-                      <span>Oldest</span>
-                      {filterMode === "oldest" && <Check size={14} className="shrink-0" />}
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+            <GlassTabs
+              aria-label="Sort questions"
+              size="md"
+              className="ml-auto w-fit shrink-0"
+              value={filterMode}
+              onValueChange={(next) => {
+                sounds.playClick();
+                setFilterMode(next);
+              }}
+              options={[
+                { value: "all", label: "All" },
+                { value: "top", label: "Top" },
+                { value: "top_views", label: "Views" },
+                { value: "oldest", label: "Oldest" },
+              ]}
+            />
           </div>
 
           <div className="relative z-10 w-full flex flex-col gap-4 p-2 sm:p-4 md:p-6 overflow-visible">
