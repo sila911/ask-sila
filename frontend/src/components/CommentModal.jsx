@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useDragControls } from 'framer-motion';
 import { Send2, Refresh } from "iconsax-react";
+import { GlassButton } from "@/components/liquid-glass";
 import ReactionButton from "./ReactionButton";
 import { sounds } from "../utils/soundEffects";
 
@@ -238,18 +239,20 @@ export default function CommentModal({
                   }}
                   className="flex-1 min-h-[40px] max-h-[120px] rounded-2xl px-4 py-2.5 text-sm bg-[color:var(--input-bg)] border border-[color:var(--input-border)] focus:outline-none focus:ring-2 focus:ring-cyan-500/30 text-slate-900 dark:text-white placeholder:text-slate-500 transition-all resize-none overflow-y-auto"
                 />
-                <button 
-                  type="submit" 
+                <GlassButton
+                  type="submit"
+                  size="md"
+                  material="tinted"
                   disabled={isSubmittingComment || !commentText.trim()}
-                  className="w-10 h-10 flex items-center justify-center rounded-full bg-cyan-500 text-white hover:scale-110 active:scale-90 transition-all duration-200 disabled:opacity-50 disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-slate-800 shrink-0 cursor-pointer"
-                  title="Send comment"
+                  aria-label="Send comment"
+                  className="w-10 !px-0 bg-cyan-500 text-white shrink-0"
                 >
                   {isSubmittingComment ? (
-                    <Refresh size={16} className="animate-spin" />
+                    <Refresh className="animate-spin" />
                   ) : (
-                    <Send2 size={15} className="translate-x-[-1px] translate-y-[1px]" />
+                    <Send2 />
                   )}
-                </button>
+                </GlassButton>
               </form>
             </div>
           </motion.div>
