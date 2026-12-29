@@ -10,33 +10,33 @@ import { sounds } from "../utils/soundEffects";
 const faqData = [
   {
     value: "why",
-    question: "Why did I create this project?",
+    question: "Why did you build this?",
     answer:
-      "I created this project to build a bridge for open, barrier-free communication. It allows you to ask me anything you want—whether it's feedback, curiosity, or general inquiries—giving you a dedicated space to share your thoughts.",
+      "I wanted an easy way for people to ask me things without overthinking it. Drop feedback or whatever you're curious about, and I'll reply when I get a chance.",
   },
   {
     value: "anonymous",
     question: "Is it safe to send questions anonymously?",
     answer:
-      "Yes, absolutely. Your anonymity is fully preserved. The system stores questions without tracking your identity, device information, or IP address. Your privacy is guaranteed.",
+      "Yes. Only the question text gets saved. The site doesn't track your identity, device info, or IP address.",
   },
   {
     value: "topics",
     question: "What kind of questions can I ask?",
     answer:
-      "You can ask about anything! From career advice, coding tips, and tech stacks, to my personal life, opinions, hobbies, and general thoughts. Friendly banter and casual questions are always welcome.",
+      "Pretty much anything. Ask about coding and career stuff, or just my hobbies and personal opinions. Casual banter is always fine too.",
   },
   {
     value: "timing",
     question: "How and when will my questions be answered?",
     answer:
-      "Once a question is submitted, I review it in my admin workspace or Telegram bot. Public answers appear in real-time under the 'Recently Asked' feed—and if you add your Telegram handle, you'll get notified too.",
+      "Once you send a question, it goes straight to my dashboard and Telegram bot. As soon as I answer, it shows up in the Recently Asked feed. If you leave your Telegram handle, you'll get a ping when I reply.",
   },
   {
     value: "visibility",
     question: "Can anyone see my anonymous question?",
     answer:
-      "Questions appear in the public feed once submitted and moderated, and I can also keep sensitive questions private during review for safety.",
+      "Questions show up in the public feed after they're sent, and I can mark sensitive ones private during review if needed.",
   },
 ];
 
