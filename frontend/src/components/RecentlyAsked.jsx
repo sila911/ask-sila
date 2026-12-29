@@ -470,16 +470,16 @@ export default function RecentlyAsked({
 
       {questions.length > 0 && (
         <div className="w-full md:max-w-2xl mx-auto flex flex-col gap-4 p-0 sm:p-1 overflow-visible">
-          <div className="relative z-40 w-full flex flex-wrap items-center justify-between gap-2 px-1 mb-1">
-            <h2 className="text-xl font-bold flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
+          <div className="relative z-40 w-full flex flex-nowrap items-center justify-between gap-2 px-1 mb-1">
+            <h2 className="text-[21px] sm:text-3xl font-bold flex items-center gap-2 tracking-tight whitespace-nowrap shrink-0">
+              <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse shrink-0"></span>
               Recently Asked
             </h2>
 
             <GlassTabs
               aria-label="Sort questions"
-              size="md"
-              className="ml-auto w-fit shrink-0"
+              size="sm"
+              className="ml-auto w-fit shrink-0 gap-0! p-0.5! [&_button]:h-6! [&_button]:px-1.5! sm:[&_button]:px-2.5! [&_button]:text-[11px]! sm:[&_button]:text-xs!"
               value={filterMode}
               onValueChange={(next) => {
                 sounds.playClick();
