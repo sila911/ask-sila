@@ -4,6 +4,7 @@ import { motion, AnimatePresence, useDragControls } from 'framer-motion';
 import { Send2, Refresh } from "iconsax-react";
 import { GlassButton } from "@/components/liquid-glass";
 import ReactionButton from "./ReactionButton";
+import AnonymousAvatar from "./AnonymousAvatar";
 import { sounds } from "../utils/soundEffects";
 
 export default function CommentModal({
@@ -145,9 +146,9 @@ export default function CommentModal({
               onTouchStart={handleScrollTouchStart}
               onTouchMove={handleScrollTouchMove}
               onTouchEnd={handleScrollTouchEnd}
-              className="flex-1 overflow-y-auto px-4 pb-4 overscroll-contain"
+              className="flex-1 flex flex-col overflow-y-auto px-4 pb-4 overscroll-contain"
             >
-              <div className="flex flex-col gap-4 mt-2 !overflow-visible">
+              <div className="flex flex-col flex-1 gap-4 mt-2 !overflow-visible">
                 {sortedComments.length > 0 ? (
                   sortedComments.map((c) => {
                     const userReaction =
@@ -180,16 +181,14 @@ export default function CommentModal({
                         key={c.id}
                         className="flex gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300 relative z-10"
                       >
-                        <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center shrink-0 overflow-hidden text-slate-500 dark:text-slate-400 text-sm select-none">
-                          👻
-                        </div>
+                        <AnonymousAvatar size="sm" />
                         <div className="flex flex-col flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <p className="font-semibold text-xs text-slate-700 dark:text-slate-300">
+                              <p className="font-semibold text-xs text-slate-900 dark:text-white">
                                 Anonymous
                               </p>
-                              <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                              <span className="text-[10px] text-slate-600 dark:text-slate-300">
                                 {timeAgo(c.createdAt)}
                               </span>
                             </div>
@@ -206,7 +205,7 @@ export default function CommentModal({
                               activeEmojis={activeReactions}
                             />
                           </div>
-                          <p className="text-slate-800 dark:text-zinc-200 text-sm mt-0.5 break-words whitespace-pre-wrap">
+                          <p className="text-slate-900 dark:text-zinc-100 text-sm mt-0.5 break-words whitespace-pre-wrap">
                             {c.text}
                           </p>
                         </div>
@@ -214,9 +213,20 @@ export default function CommentModal({
                     );
                   })
                 ) : (
-                  <div className="flex flex-col items-center justify-center h-40 text-slate-400 dark:text-slate-500 select-none">
-                    <p className="text-sm">No comments yet.</p>
-                    <p className="text-xs mt-1">Be the first to share your thoughts!</p>
+                  <div className="flex-1 flex flex-col items-center justify-center py-6 text-center select-none">
+                    <img
+                      src="/icons/3d/no_comments_3d.png"
+                      alt="No comments yet"
+                      loading="eager"
+                      decoding="async"
+                      className="h-24 sm:h-28 w-auto mb-3 object-contain select-none pointer-events-none drop-shadow-[0_10px_20px_rgba(6,182,212,0.28)]"
+                    />
+                    <p className="text-base font-bold text-slate-900 dark:text-white">
+                      No comments yet
+                    </p>
+                    <p className="text-xs font-medium text-slate-700 dark:text-slate-200/85 mt-1">
+                      Be the first to share your thoughts!
+                    </p>
                   </div>
                 )}
               </div>
@@ -237,7 +247,7 @@ export default function CommentModal({
                       submitComment(e);
                     }
                   }}
-                  className="flex-1 min-h-[40px] max-h-[120px] rounded-2xl px-4 py-2.5 text-sm bg-[color:var(--input-bg)] border border-[color:var(--input-border)] focus:outline-none focus:ring-2 focus:ring-cyan-500/30 text-slate-900 dark:text-white placeholder:text-slate-500 transition-all resize-none overflow-y-auto"
+                  className="flex-1 min-h-[40px] max-h-[120px] rounded-2xl px-4 py-2.5 text-sm bg-[color:var(--input-bg)] border border-[color:var(--input-border)] focus:outline-none focus:ring-2 focus:ring-cyan-500/30 text-slate-900 dark:text-white placeholder:text-slate-600 dark:placeholder:text-slate-400 transition-all resize-none overflow-y-auto"
                 />
                 <GlassButton
                   type="submit"
@@ -245,7 +255,7 @@ export default function CommentModal({
                   material="tinted"
                   disabled={isSubmittingComment || !commentText.trim()}
                   aria-label="Send comment"
-                  className="w-10 !px-0 bg-cyan-500 text-white shrink-0"
+                  className="w-10 px-0! bg-cyan-500 text-white shrink-0"
                 >
                   {isSubmittingComment ? (
                     <Refresh className="animate-spin" />

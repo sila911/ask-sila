@@ -10,6 +10,7 @@ import Profile from "./Profile";
 import QuestionForm from "./QuestionForm";
 import FAQSection from "./FAQSection";
 import ReactionButton from "./ReactionButton";
+import AnonymousAvatar from "./AnonymousAvatar";
 import { sounds } from "../utils/soundEffects";
 
 function QuestionSEO({ question, answer }) {
@@ -284,9 +285,7 @@ export function QuestionCard({ q, designs, comments, onAddComment, likedQuestion
             className={`flex items-center gap-3 ${!isSingleView ? "hover:opacity-80 transition-opacity cursor-pointer" : "cursor-default"}`}
             title={!isSingleView ? "View detail page" : ""}
           >
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-slate-100 to-slate-200 dark:from-white/15 dark:to-white/5 flex items-center justify-center shrink-0 overflow-hidden text-white shadow-md border border-white/80 dark:border-white/15">
-              <span className="text-lg">👻</span>
-            </div>
+            <AnonymousAvatar size="md" />
             <div>
               <p className="text-slate-900 dark:text-slate-100 font-semibold text-sm hover:underline">Anonymous</p>
               <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">{timeAgo(q.createdAt)}</p>

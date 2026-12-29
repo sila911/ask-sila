@@ -6,6 +6,7 @@ import { GlassButton } from "@/components/liquid-glass";
 import { toast } from "@/components/liquid-glass/glass-toast";
 import { QuestionCard } from "../components/RecentlyAsked";
 import ReactionButton from "../components/ReactionButton";
+import AnonymousAvatar from "../components/AnonymousAvatar";
 import { sounds } from "../utils/soundEffects";
 
 // ─── Inline Comment Item ──────────────────────────────────────────────────────
@@ -29,9 +30,7 @@ function CommentItem({ c, timeAgo, likedComments, handleLikeComment }) {
       className="flex gap-3 group"
     >
       {/* Avatar */}
-      <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 text-sm">
-        👻
-      </div>
+      <AnonymousAvatar size="sm" />
 
       {/* Body */}
       <div className="flex-1 min-w-0">
@@ -97,9 +96,7 @@ function InlineComments({ qId, comments, onAddComment, likedComments, handleLike
 
       {/* Input */}
       <div className="glass-shell rounded-2xl p-3 mb-6 flex items-end gap-3">
-        <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 text-sm">
-          👻
-        </div>
+        <AnonymousAvatar size="sm" />
         <form onSubmit={handleSubmit} className="flex-1 flex items-end gap-2">
           <textarea
             ref={textareaRef}
@@ -147,11 +144,17 @@ function InlineComments({ qId, comments, onAddComment, likedComments, handleLike
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="flex flex-col items-center py-10 gap-2 text-slate-400 dark:text-slate-500"
+              className="flex flex-col items-center py-10 gap-2 text-center select-none"
             >
-              <span className="text-3xl">💬</span>
-              <p className="text-sm font-medium">No comments yet</p>
-              <p className="text-xs">Be the first to share your thoughts!</p>
+              <img
+                src="/icons/3d/no_comments_3d.png"
+                alt="No comments yet"
+                loading="lazy"
+                decoding="async"
+                className="h-24 w-auto mb-1 object-contain select-none pointer-events-none drop-shadow-[0_10px_20px_rgba(6,182,212,0.25)]"
+              />
+              <p className="text-base font-semibold text-slate-900 dark:text-white">No comments yet</p>
+              <p className="text-xs text-slate-600 dark:text-slate-300">Be the first to share your thoughts!</p>
             </motion.div>
           )}
         </AnimatePresence>
