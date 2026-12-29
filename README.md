@@ -122,7 +122,7 @@ Create a `.env` file in the `backend/` directory:
 ```env
 PORT=5000
 NODE_ENV=development
-CLIENT_URL=http://localhost:5173
+CLIENT_URL=http://localhost:3000
 DATABASE_URL=postgresql://<user>:<password>@<neon-hostname>/ask_sila?sslmode=require
 JWT_SECRET=your_super_secret_jwt_key
 ADMIN_EMAIL=admin@example.com
@@ -165,7 +165,7 @@ Start both the backend API and frontend Vite dev server concurrently with one co
 npm run dev
 ```
 
-- **Frontend**: `http://localhost:5173`
+- **Frontend**: `http://localhost:3000`
 - **Backend API**: `http://localhost:5000`
 - **API Health Check**: `http://localhost:5000/health`
 
@@ -180,7 +180,7 @@ npm run dev
 | `npm run dev:frontend` | Starts only the frontend Vite development server |
 | `npm run build` | Builds the frontend production bundle into `frontend/dist` |
 | `npm run preview` | Previews the production frontend build locally |
-| `npm run clean:ports` | Frees up ports `5000` and `5173` if occupied by other processes |
+| `npm run clean:ports` | Frees up ports `5000` and `3000` if occupied by other processes |
 | `npm --prefix backend run db:push` | Syncs Drizzle schema changes to Neon database |
 | `npm --prefix backend run db:studio` | Launches visual Drizzle Studio web GUI for database inspection |
 

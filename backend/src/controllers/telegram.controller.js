@@ -191,7 +191,7 @@ export async function processTelegramMessage(message) {
     }
 
     // 3. Send celebratory confirmation back to Sila in Telegram
-    const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+    const clientUrl = process.env.CLIENT_URL || "http://localhost:3000";
     let confirmMsg =
       `🎉 <b>Answer Published Live to Ask Sila! 🚀</b>\n\n` +
       `<b>Question:</b> "${q.question}"\n` +
