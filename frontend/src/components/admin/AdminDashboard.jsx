@@ -215,8 +215,8 @@ export default function AdminDashboard({
         isOpen={deleteModal.isOpen}
         onClose={() => setDeleteModal({ isOpen: false, questionId: null, questionText: "" })}
         onConfirm={handleConfirmDelete}
-        title="Delete Question"
-        message={`Are you sure you want to delete "${deleteModal.questionText}"? This will move it to trash.`}
+        questionText={deleteModal.questionText}
+        title="Delete this question?"
       />
     </section>
   );

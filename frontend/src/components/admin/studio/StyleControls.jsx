@@ -5,11 +5,10 @@ import {
   TextalignRight,
   GalleryAdd,
   CloseCircle,
-  ScanBarcode,
-  Colorfilter,
-  Text,
-  Category,
 } from "iconsax-react";
+import { GlassButton, GlassButtonGroup, GlassButtonGroupItem } from "@/components/liquid-glass";
+import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
+import { Switch } from "@/components/liquid-glass/controls/Switch";
 import { PRESETS, FONT_OPTIONS, ASPECT_RATIOS } from "./studioConstants";
 
 export default function StyleControls({
@@ -30,7 +29,6 @@ export default function StyleControls({
         transition={{ duration: 0.15 }}
         className="space-y-4"
       >
-        {/* Preset Pills */}
         <div>
           <span className="block text-[11px] font-bold uppercase tracking-wider text-[color:var(--app-muted)] mb-2">
             Theme Presets
@@ -57,17 +55,16 @@ export default function StyleControls({
           </div>
         </div>
 
-        {/* Compact Color Controls */}
         <div className="pt-2 border-t border-white/5">
           <span className="block text-[11px] font-bold uppercase tracking-wider text-[color:var(--app-muted)] mb-2">
             Custom Color Palette
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {[
-              { label: "Background", field: "bgColor", icon: "🎨" },
-              { label: "Accent", field: "accentColor", icon: "✨" },
-              { label: "Text", field: "textColor", icon: "✏️" },
-              { label: "Frame", field: "frameColor", icon: "🔲" },
+              { label: "Background", field: "bgColor" },
+              { label: "Accent", field: "accentColor" },
+              { label: "Text", field: "textColor" },
+              { label: "Frame", field: "frameColor" },
             ].map((item) => (
               <label
                 key={item.field}
@@ -105,7 +102,6 @@ export default function StyleControls({
         transition={{ duration: 0.15 }}
         className="space-y-4"
       >
-        {/* Font Chips */}
         <div>
           <span className="block text-[11px] font-bold uppercase tracking-wider text-[color:var(--app-muted)] mb-2">
             Font Family
@@ -135,61 +131,53 @@ export default function StyleControls({
           </div>
         </div>
 
-        {/* Alignment Chips */}
-        <div>
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-[color:var(--app-muted)] mb-2">
+        {/* Text Alignment GlassButtonGroup */}
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[color:var(--app-muted)]">
             Text Alignment
           </span>
-          <div className="flex h-9 rounded-xl bg-black/20 border border-white/10 p-0.5 gap-1">
+          <GlassButtonGroup aria-label="Text alignment" size="md">
             {[
-              { value: "left", label: "Left", icon: TextalignLeft },
-              { value: "center", label: "Center", icon: TextalignCenter },
-              { value: "right", label: "Right", icon: TextalignRight },
+              { value: "left", label: "Align left", icon: <TextalignLeft /> },
+              { value: "center", label: "Align center", icon: <TextalignCenter /> },
+              { value: "right", label: "Align right", icon: <TextalignRight /> },
             ].map((opt) => {
-              const Icon = opt.icon;
               const isSelected = (style.align || "center") === opt.value;
               return (
-                <button
+                <GlassButtonGroupItem
                   key={opt.value}
-                  type="button"
+                  aria-label={opt.label}
+                  aria-pressed={isSelected}
                   onClick={() => setField("align", opt.value)}
-                  className={`flex-1 text-xs font-semibold rounded-lg transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer ${
-                    isSelected
-                      ? "bg-cyan-500 text-slate-950 font-bold shadow-sm"
-                      : "text-slate-400 hover:text-slate-200"
-                  }`}
+                  className={isSelected ? "text-cyan-500 font-bold" : ""}
                 >
-                  <Icon size={14} />
-                  <span>{opt.label}</span>
-                </button>
+                  {opt.icon}
+                </GlassButtonGroupItem>
               );
             })}
-          </div>
+          </GlassButtonGroup>
         </div>
 
-        {/* Font Size Sliders */}
-        <div className="grid sm:grid-cols-2 gap-3 pt-1">
-          {[
-            { label: "Question Size", field: "questionFontSize", min: 28, max: 56 },
-            { label: "Answer Size", field: "answerFontSize", min: 36, max: 88 },
-          ].map((item) => (
-            <div key={item.field} className="space-y-1">
-              <div className="flex justify-between items-center text-[10px]">
-                <span className="font-bold text-[color:var(--app-muted)] uppercase">
-                  {item.label}
-                </span>
-                <span className="font-mono text-cyan-400">{style[item.field]}px</span>
-              </div>
-              <input
-                type="range"
-                min={item.min}
-                max={item.max}
-                value={style[item.field] || item.min}
-                onChange={(e) => setField(item.field, Number(e.target.value))}
-                className="w-full h-1.5 bg-black/40 rounded-lg appearance-none cursor-pointer accent-cyan-500"
-              />
-            </div>
-          ))}
+        {/* Font Size Liquid Glass RangeSliders */}
+        <div className="grid sm:grid-cols-2 gap-4 pt-2">
+          <RangeSlider
+            label="Question Size"
+            min={28}
+            max={56}
+            value={style.questionFontSize || 36}
+            onChange={(val) => setField("questionFontSize", val)}
+            color="#06b6d4"
+            size="sm"
+          />
+          <RangeSlider
+            label="Answer Size"
+            min={36}
+            max={88}
+            value={style.answerFontSize || 54}
+            onChange={(val) => setField("answerFontSize", val)}
+            color="#06b6d4"
+            size="sm"
+          />
         </div>
       </motion.div>
     );
@@ -205,7 +193,6 @@ export default function StyleControls({
         transition={{ duration: 0.15 }}
         className="space-y-4"
       >
-        {/* Aspect Ratio Selector */}
         <div>
           <span className="block text-[11px] font-bold uppercase tracking-wider text-[color:var(--app-muted)] mb-2">
             Card Format
@@ -232,71 +219,63 @@ export default function StyleControls({
           </div>
         </div>
 
-        {/* Frame Width & Radius */}
-        <div className="grid sm:grid-cols-2 gap-3 pt-1 border-t border-white/5">
-          {[
-            { label: "Frame Border", field: "frameWidth", min: 0, max: 24, unit: "px" },
-            { label: "Corner Radius", field: "frameRadius", min: 0, max: 64, unit: "px" },
-          ].map((item) => (
-            <div key={item.field} className="space-y-1">
-              <div className="flex justify-between items-center text-[10px]">
-                <span className="font-bold text-[color:var(--app-muted)] uppercase">
-                  {item.label}
-                </span>
-                <span className="font-mono text-cyan-400">
-                  {style[item.field]}
-                  {item.unit}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={item.min}
-                max={item.max}
-                value={style[item.field] ?? 0}
-                onChange={(e) => setField(item.field, Number(e.target.value))}
-                className="w-full h-1.5 bg-black/40 rounded-lg appearance-none cursor-pointer accent-cyan-500"
-              />
-            </div>
-          ))}
+        {/* Frame Border & Corner Radius RangeSliders */}
+        <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-white/5">
+          <RangeSlider
+            label="Frame Border"
+            min={0}
+            max={24}
+            value={style.frameWidth ?? 0}
+            onChange={(val) => setField("frameWidth", val)}
+            color="#06b6d4"
+            size="sm"
+          />
+          <RangeSlider
+            label="Corner Radius"
+            min={0}
+            max={64}
+            value={style.frameRadius ?? 0}
+            onChange={(val) => setField("frameRadius", val)}
+            color="#06b6d4"
+            size="sm"
+          />
         </div>
 
-        {/* Background Image Upload & Toggles */}
-        <div className="pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-3">
+        {/* Background Image Upload & QR Switch */}
+        <div className="pt-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 cursor-pointer transition-all">
-              <GalleryAdd size={14} className="text-cyan-400" />
-              <span>{style.bgImageUrl ? "Replace Photo" : "Upload Photo"}</span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleBgImageUpload}
-                className="hidden"
-              />
-            </label>
+            <GlassButton asChild size="md" icon={<GalleryAdd />} iconPosition="start">
+              <label className="cursor-pointer">
+                <span>{style.bgImageUrl ? "Replace Photo" : "Upload Photo"}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleBgImageUpload}
+                  className="hidden"
+                />
+              </label>
+            </GlassButton>
             {style.bgImageUrl && (
-              <button
+              <GlassButton
                 type="button"
+                size="md"
+                material="tinted"
                 onClick={removeBgImage}
-                className="p-1.5 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 transition-colors cursor-pointer"
-                title="Remove Custom Background"
+                aria-label="Remove custom background"
+                className="w-10 !px-0 bg-rose-500 text-white"
               >
-                <CloseCircle size={14} />
-              </button>
+                <CloseCircle />
+              </GlassButton>
             )}
           </div>
 
-          <label className="inline-flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={style.showQRCode}
-              onChange={(e) => setField("showQRCode", e.target.checked)}
-              className="rounded bg-black/40 border-white/10 text-cyan-500 focus:ring-cyan-500/30"
-            />
-            <span className="text-xs text-slate-300 flex items-center gap-1">
-              <ScanBarcode size={14} className="text-cyan-400" />
-              <span>QR Code</span>
-            </span>
-          </label>
+          <Switch
+            label="QR Code"
+            checked={Boolean(style.showQRCode)}
+            onChange={(checked) => setField("showQRCode", checked)}
+            color="#06b6d4"
+            size="sm"
+          />
         </div>
       </motion.div>
     );

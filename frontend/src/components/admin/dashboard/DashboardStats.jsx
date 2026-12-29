@@ -6,6 +6,7 @@ import {
   DocumentDownload,
   Share,
 } from "iconsax-react";
+import { GlassCard } from "@/components/liquid-glass";
 
 export default function DashboardStats({
   total,
@@ -20,7 +21,7 @@ export default function DashboardStats({
     <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
       <StatCard label="Total Designs" value={total} icon={<Category size={16} />} />
       <StatCard label="Rendered" value={rendered} icon={<Image size={16} />} />
-      <StatCard label="Total Questions" value={totalQuestions} icon={<Notification size={16} />} />
+      <StatCard label="Questions" value={totalQuestions} icon={<Notification size={16} />} />
       <StatCard
         label="Pending"
         value={pendingQuestions}
@@ -36,20 +37,21 @@ export default function DashboardStats({
 
 function StatCard({ label, value, icon, highlight }) {
   return (
-    <div
-      className={`glass-subpane p-3 rounded-2xl border transition-all ${
-        highlight
-          ? "border-amber-500/30 bg-amber-500/5 text-amber-500"
-          : "border-white/10 hover:border-cyan-500/30"
+    <GlassCard
+      surface="frosted"
+      className={`p-3 rounded-2xl ${
+        highlight ? "ring-1 ring-amber-500/40" : ""
       }`}
     >
       <div className="flex items-center justify-between text-[color:var(--app-muted)] mb-1">
-        <span className="text-[10px] font-semibold uppercase tracking-wider">{label}</span>
-        {icon}
+        <span className="text-[10px] font-semibold uppercase tracking-wider truncate">
+          {label}
+        </span>
+        <span className={highlight ? "text-amber-500" : "text-cyan-500"}>{icon}</span>
       </div>
       <p className="text-xl font-bold font-['Racing_Sans_One',sans-serif] text-[color:var(--app-text)]">
         {value}
       </p>
-    </div>
+    </GlassCard>
   );
 }
