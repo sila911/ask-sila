@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useDragControls } from 'framer-motion';
 import { Copy, Check } from 'iconsax-react';
 import { Facebook, Messenger, Instagram, Telegram, Twitter } from 'developer-icons';
+import { GlassButton } from '@/components/liquid-glass';
+import { toast } from '@/components/liquid-glass/glass-toast';
 import { sounds } from '../utils/soundEffects';
 
 export default function ShareModal({ isOpen, onClose, url, questionText }) {
@@ -45,6 +47,7 @@ export default function ShareModal({ isOpen, onClose, url, questionText }) {
     navigator.clipboard.writeText(url).then(() => {
       sounds.playPop(580);
       setCopied(true);
+      toast.success('Link copied to clipboard');
       setTimeout(() => setCopied(false), 2000);
     });
   };
@@ -180,16 +183,18 @@ export default function ShareModal({ isOpen, onClose, url, questionText }) {
             </div>
             
             <div className="mt-4 flex items-center gap-2">
-              <div className="glass-subpane flex-1 truncate rounded-xl px-3 py-2.5 text-sm text-slate-600 dark:text-slate-300 text-left select-all">
+              <div className="glass-subpane flex-1 truncate rounded-full px-4 py-2.5 text-sm text-slate-600 dark:text-slate-300 text-left select-all">
                 {url}
               </div>
-              <button
+              <GlassButton
+                size="md"
+                material="tinted"
                 onClick={handleCopy}
-                className="flex items-center justify-center w-11 h-11 shrink-0 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-white transition-all active:scale-90 border border-cyan-400/20 shadow-sm cursor-pointer"
-                title="Copy link"
+                aria-label="Copy link"
+                className="w-10 !px-0 bg-cyan-500 text-white shrink-0"
               >
-                {copied ? <Check size={20} /> : <Copy size={20} />}
-              </button>
+                {copied ? <Check /> : <Copy />}
+              </GlassButton>
             </div>
           </motion.div>
         </div>

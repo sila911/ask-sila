@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { GlassButton } from "@/components/liquid-glass";
 import PullToRefresh from "../components/PullToRefresh";
 import RecentlyAsked from "../components/RecentlyAsked";
 
@@ -83,12 +84,14 @@ export default function HomePage({
           <div className="p-6 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-center animate-in fade-in zoom-in duration-300">
             <p className="text-rose-500 font-bold mb-1">Connection Error</p>
             <p className="text-rose-400 text-sm mb-4">{fetchError}</p>
-            <button
+            <GlassButton
+              size="md"
+              material="tinted"
               onClick={() => window.location.reload()}
-              className="px-6 py-2 bg-rose-500 text-white rounded-xl font-bold hover:bg-rose-600 transition-colors shadow-lg shadow-rose-500/20"
+              className="bg-rose-500 text-white"
             >
               Retry Connection
-            </button>
+            </GlassButton>
           </div>
         )}
       </div>

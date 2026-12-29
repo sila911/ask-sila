@@ -39,9 +39,10 @@ export function useAppData(showAdminToast) {
     }
   });
 
-  const loadData = async (silent = false) => {
-    if (!silent) setIsLoading(true);
-    setFetchError(null);
+  const loadData = async (silent = false, attempt = 0) => {
+    if (!silent && attempt === 0) setIsLoading(true);
+    if (attempt === 0) setFetchError(null);
+    let retrying = false;
     try {
       const [nextDesigns, nextEvents, nextQuestions, nextComments] = await Promise.all([
         getDesigns(),
@@ -55,10 +56,15 @@ export function useAppData(showAdminToast) {
       setComments(nextComments);
       setHasNewQuestions(false);
     } catch (error) {
+      if (!silent && attempt < 1) {
+        retrying = true;
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        return loadData(false, attempt + 1);
+      }
       console.error(error);
       setFetchError("Failed to connect to database. Please check your internet.");
     } finally {
-      if (!silent) setIsLoading(false);
+      if (!silent && !retrying) setIsLoading(false);
     }
   };
 

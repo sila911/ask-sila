@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 import { Mobile, Eye } from "iconsax-react";
+import { GlassTabs } from "@/components/liquid-glass";
 import { dataUrlToBlob, renderTextToImage } from "../../lib/imageRenderer";
 import { supabase } from "../../lib/supabase";
 import { generateAnswerDrafts } from "../../lib/aiAssistant";
+import { sounds } from "../../utils/soundEffects";
 import {
   defaultStyle,
   TOOL_TABS,
@@ -395,38 +397,23 @@ export default function CreateDesignPage({
         </div>
 
         {/* View Mode Toggle */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-900/40 border border-white/10 text-xs">
-          <button
-            type="button"
-            onClick={() => setPreviewMode("phone")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
-              previewMode === "phone"
-                ? "bg-cyan-500 text-slate-950 font-bold shadow-sm"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <Mobile size={14} />
-            <span>Phone</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (!imageDataUrl) {
-                generateImage();
-              } else {
-                setPreviewMode("rendered");
-              }
-            }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
-              previewMode === "rendered"
-                ? "bg-cyan-500 text-slate-950 font-bold shadow-sm"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <Eye size={14} />
-            <span>Render</span>
-          </button>
-        </div>
+        <GlassTabs
+          aria-label="Preview mode"
+          size="md"
+          value={previewMode}
+          onValueChange={(mode) => {
+            sounds.playClick();
+            if (mode === "rendered" && !imageDataUrl) {
+              generateImage();
+            } else {
+              setPreviewMode(mode);
+            }
+          }}
+          options={[
+            { value: "phone", label: "Phone", icon: <Mobile /> },
+            { value: "rendered", label: "Render", icon: <Eye /> },
+          ]}
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12 items-start">
@@ -445,26 +432,24 @@ export default function CreateDesignPage({
           />
 
           {/* Compact Category Navigation Bar */}
-          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-black/20 border border-white/10 overflow-x-auto custom-scrollbar">
-            {TOOL_TABS.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeToolTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveToolTab(tab.id)}
-                  className={`flex-1 min-w-[72px] sm:min-w-0 py-1.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all relative cursor-pointer ${
-                    isActive
-                      ? "text-white bg-white/10 border border-white/15 shadow-sm"
-                      : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
-                  }`}
-                >
-                  <Icon size={14} className={isActive ? "text-cyan-400" : "opacity-70"} />
-                  <span className="truncate">{tab.name}</span>
-                </button>
-              );
-            })}
+          <div className="max-w-full overflow-x-auto pb-1">
+            <GlassTabs
+              aria-label="Studio tools"
+              size="md"
+              value={activeToolTab}
+              onValueChange={(next) => {
+                sounds.playClick();
+                setActiveToolTab(next);
+              }}
+              options={TOOL_TABS.map((tab) => {
+                const Icon = tab.icon;
+                return {
+                  value: tab.id,
+                  label: tab.name,
+                  icon: <Icon />,
+                };
+              })}
+            />
           </div>
 
           {/* Tab Content Panels */}

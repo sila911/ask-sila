@@ -1,16 +1,19 @@
 import { useState, useEffect } from "react";
 import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import { Refresh } from "iconsax-react";
+import { GlassButton, GlassSurfaceProvider } from "@/components/liquid-glass";
+import { GlassToaster } from "@/components/liquid-glass/glass-toast";
 import { supabase } from "./lib/supabase";
 import { timeAgo } from "./utils/timeAgo";
 import { useAdminToast } from "./hooks/useAdminToast";
 import { useAdminAuth } from "./hooks/useAdminAuth";
 import { useAppData } from "./hooks/useAppData";
 import { useLikes } from "./hooks/useLikes";
+import AmbientBackdrop from "./components/AmbientBackdrop";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import ThankYouModal from "./components/ThankYouModal";
 import ReactionExplosion from "./components/ReactionExplosion";
-import AdminToastCard from "./components/admin/AdminToastCard";
 import PWAInstallBanner from "./components/PWAInstallBanner";
 import { DockTabs } from "./components/ui/dock-tabs";
 import HomePage from "./pages/HomePage";
@@ -54,7 +57,7 @@ export default function App() {
   }, []);
 
   // ─── Hooks ────────────────────────────────────────────────────────────────
-  const { adminToast, setAdminToast, showAdminToast } = useAdminToast();
+  const { showAdminToast } = useAdminToast();
   const {
     isAdminUnlocked,
     setIsAdminUnlocked,
@@ -139,110 +142,112 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col text-[color:var(--app-text)] relative">
-      <Header />
+    <GlassSurfaceProvider surface="hybrid">
+      <div className="min-h-screen flex flex-col text-[color:var(--app-text)] relative isolate">
+        <AmbientBackdrop />
+        <Header />
 
-      {/* Real-time new question toast */}
-      {hasNewQuestions && (
-        <div className="fixed top-24 left-0 w-full z-[150] flex justify-center px-4 pointer-events-none">
-          <button
-            onClick={() => loadData()}
-            className="pointer-events-auto flex items-center gap-2 px-4 py-2 bg-cyan-500 text-white rounded-full shadow-2xl shadow-cyan-500/40 animate-in slide-in-from-top-10 duration-500 font-bold text-sm border border-white/20"
-          >
-            <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-            New question asked! Click to refresh
-          </button>
-        </div>
-      )}
+        {/* Real-time new question notification pill */}
+        {hasNewQuestions && (
+          <div className="fixed top-20 left-0 w-full z-[150] flex justify-center px-4 pointer-events-none">
+            <div className="pointer-events-auto">
+              <GlassButton
+                size="md"
+                material="tinted"
+                icon={<Refresh size={16} />}
+                iconPosition="start"
+                onClick={() => loadData()}
+                className="bg-cyan-500 text-white"
+              >
+                New question asked · Refresh
+              </GlassButton>
+            </div>
+          </div>
+        )}
 
-      <main className={`flex-1 flex items-center justify-center px-2 sm:px-4 ${isCurrentlyAdmin ? "pb-28" : "pb-6"}`}>
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <HomePage
-                publicQuestions={publicQuestions}
-                designs={designs}
-                comments={comments}
-                onAddComment={handleAddComment}
-                likedQuestions={likedQuestions}
-                handleLike={handleLike}
-                likedComments={likedComments}
-                handleLikeComment={handleLikeComment}
-                handleView={handleView}
-                timeAgo={timeAgo}
-                handleSuccess={() => setShowModal(true)}
-                submitUserQuestion={submitUserQuestion}
-                filterMode={filterMode}
-                setFilterMode={setFilterMode}
-                isFilterOpen={isFilterOpen}
-                setIsFilterOpen={setIsFilterOpen}
-                hasAskedQuestion={hasAskedQuestion}
-                typingState={typingState}
-                likedAnswers={likedAnswers}
-                handleLikeAnswer={handleLikeAnswer}
-                isLoading={isLoading}
-                fetchError={fetchError}
-                loadData={loadData}
-              />
-            }
+        <main className={`flex-1 flex items-center justify-center px-2 sm:px-4 ${isCurrentlyAdmin ? "pb-32" : "pb-6"}`}>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <HomePage
+                  publicQuestions={publicQuestions}
+                  designs={designs}
+                  comments={comments}
+                  onAddComment={handleAddComment}
+                  likedQuestions={likedQuestions}
+                  handleLike={handleLike}
+                  likedComments={likedComments}
+                  handleLikeComment={handleLikeComment}
+                  handleView={handleView}
+                  timeAgo={timeAgo}
+                  handleSuccess={() => setShowModal(true)}
+                  submitUserQuestion={submitUserQuestion}
+                  filterMode={filterMode}
+                  setFilterMode={setFilterMode}
+                  isFilterOpen={isFilterOpen}
+                  setIsFilterOpen={setIsFilterOpen}
+                  hasAskedQuestion={hasAskedQuestion}
+                  typingState={typingState}
+                  likedAnswers={likedAnswers}
+                  handleLikeAnswer={handleLikeAnswer}
+                  isLoading={isLoading}
+                  fetchError={fetchError}
+                  loadData={loadData}
+                />
+              }
+            />
+
+            <Route path="/fuckoff/*" element={adminPageElement} />
+
+            <Route
+              path="/q/:id"
+              element={
+                <SingleQuestionPage
+                  questions={publicQuestions}
+                  designs={designs}
+                  comments={comments}
+                  onAddComment={handleAddComment}
+                  likedQuestions={likedQuestions}
+                  handleLike={handleLike}
+                  likedComments={likedComments}
+                  handleLikeComment={handleLikeComment}
+                  handleView={handleView}
+                  timeAgo={timeAgo}
+                  hasAskedQuestion={hasAskedQuestion}
+                  typingState={typingState}
+                  likedAnswers={likedAnswers}
+                  handleLikeAnswer={handleLikeAnswer}
+                />
+              }
+            />
+
+            <Route path="*" element={<NotFound404Page />} />
+          </Routes>
+        </main>
+
+        {/* Show footer only on standard public valid routes (hide on 404 and /fuckoff) */}
+        {(location.pathname === "/" || location.pathname.startsWith("/q/")) && <Footer />}
+
+        <ThankYouModal isOpen={showModal} onClose={() => setShowModal(false)} />
+
+        {isCurrentlyAdmin && (
+          <DockTabs
+            activeTab={activeTab}
+            onChange={changeTabWithDirection}
+            onLogout={async () => {
+              await handleLogout();
+              setIsAdminUnlocked(false);
+              changeTabWithDirection("create");
+              navigate("/");
+            }}
           />
+        )}
 
-          <Route path="/fuckoff/*" element={adminPageElement} />
-
-          <Route
-            path="/q/:id"
-            element={
-              <SingleQuestionPage
-                questions={publicQuestions}
-                designs={designs}
-                comments={comments}
-                onAddComment={handleAddComment}
-                likedQuestions={likedQuestions}
-                handleLike={handleLike}
-                likedComments={likedComments}
-                handleLikeComment={handleLikeComment}
-                handleView={handleView}
-                timeAgo={timeAgo}
-                hasAskedQuestion={hasAskedQuestion}
-                typingState={typingState}
-                likedAnswers={likedAnswers}
-                handleLikeAnswer={handleLikeAnswer}
-              />
-            }
-          />
-
-          <Route path="*" element={<NotFound404Page />} />
-        </Routes>
-      </main>
-
-      {/* Show footer only on standard public valid routes (hide on 404 and /fuckoff) */}
-      {(location.pathname === "/" || location.pathname.startsWith("/q/")) && <Footer />}
-
-      <ThankYouModal isOpen={showModal} onClose={() => setShowModal(false)} />
-
-      {adminToast && (
-        <AdminToastCard
-          toast={adminToast}
-          onClose={() => setAdminToast(null)}
-        />
-      )}
-
-      {isCurrentlyAdmin && (
-        <DockTabs
-          activeTab={activeTab}
-          onChange={changeTabWithDirection}
-          onLogout={async () => {
-            await handleLogout();
-            setIsAdminUnlocked(false);
-            changeTabWithDirection("create");
-            navigate("/");
-          }}
-        />
-      )}
-
-      <ReactionExplosion />
-      <PWAInstallBanner />
-    </div>
+        <ReactionExplosion />
+        <PWAInstallBanner />
+        <GlassToaster side="top" align="end" title="Notifications" />
+      </div>
+    </GlassSurfaceProvider>
   );
 }

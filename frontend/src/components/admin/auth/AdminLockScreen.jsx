@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeSlash, ArrowLeft2 } from "iconsax-react";
+import { GlassButton } from "@/components/liquid-glass";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { sounds } from "../../../utils/soundEffects";
 import {
   requestPasswordReset,
@@ -609,8 +611,9 @@ export default function AdminLockScreen({
         }`}
       >
         {/* Top-Left Back Icon (<) */}
-        <button
+        <GlassButton
           type="button"
+          size="md"
           onClick={() => {
             if (step === "new-password") {
               changeStep("reset");
@@ -631,20 +634,11 @@ export default function AdminLockScreen({
               navigate("/");
             }
           }}
-          className="absolute left-5 top-5 w-9 h-9 sm:w-10 sm:h-10 rounded-full theme-toggle-btn flex items-center justify-center cursor-pointer text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white transition-all active:scale-90 shadow-sm z-10"
+          className="absolute left-5 top-5 w-10 !px-0 z-10"
           aria-label="Back"
-          title={
-            step === "new-password"
-              ? "Back to Verification Code"
-              : step === "reset"
-              ? "Back to Email"
-              : step === "otp" || step === "forgot"
-              ? "Back to Password"
-              : "Back to Home"
-          }
         >
-          <ArrowLeft2 size={18} />
-        </button>
+          <ArrowLeft2 />
+        </GlassButton>
 
         {/* ─── Step: Password Login ─── */}
         {step === "password" && (
@@ -667,37 +661,40 @@ export default function AdminLockScreen({
             </div>
 
             <form onSubmit={handlePasswordSubmit} className="space-y-4">
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (error) setError("");
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handlePasswordSubmit(e);
-                    }
-                  }}
-                  enterKeyHint="go"
-                  placeholder="Enter admin password..."
-                  className="w-full h-12 pl-4 pr-12 rounded-2xl bg-white/50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
-                  autoFocus
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-1"
-                  aria-label="Toggle password visibility"
-                >
-                  {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
+              <GlassInput
+                size="lg"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onValueChange={(next) => {
+                  setPassword(next ?? "");
+                  if (error) setError("");
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handlePasswordSubmit(e);
+                  }
+                }}
+                enterKeyHint="go"
+                placeholder="Enter admin password..."
+                aria-label="Admin password"
+                clearable={false}
+                end={
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="text-slate-400 hover:text-slate-200 p-1 cursor-pointer"
+                    aria-label="Toggle password visibility"
+                  >
+                    {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
+                  </button>
+                }
+                className="w-full"
+                autoFocus
+              />
 
               {error && (
-                <p className="text-xs text-rose-500 font-medium px-1 animate-in fade-in">
+                <p className="text-xs text-rose-500 font-medium px-1">
                   {error}
                 </p>
               )}
@@ -705,27 +702,18 @@ export default function AdminLockScreen({
               {(() => {
                 const isPasswordBlocked = !!(lastFailedPassword && password === lastFailedPassword);
                 return (
-                  <button
+                  <GlassButton
                     type="submit"
+                    size="lg"
+                    material="tinted"
                     onMouseDown={(e) => {
                       e.preventDefault();
                     }}
                     disabled={isLoading || !password || isPasswordBlocked}
-                    className={`w-full h-12 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-base shadow-lg shadow-cyan-600/30 active:scale-95 transition-all flex items-center justify-center gap-2 ${
-                      isPasswordBlocked
-                        ? "opacity-30 cursor-not-allowed filter blur-[1px] pointer-events-none"
-                        : "disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                    }`}
+                    className="w-full bg-cyan-500 text-white"
                   >
-                    {isLoading ? (
-                      <>
-                        <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        Checking...
-                      </>
-                    ) : (
-                      "Unlock"
-                    )}
-                  </button>
+                    {isLoading ? "Checking..." : "Unlock"}
+                  </GlassButton>
                 );
               })()}
 

@@ -1,25 +1,31 @@
-import { useState, useEffect } from "react";
+import { useCallback } from "react";
+import { toast } from "@/components/liquid-glass/glass-toast";
 
 /**
- * Manages the admin toast notification state with auto-dismiss.
+ * Dispatches iOS Liquid Glass toast notifications through the root <GlassToaster />.
  */
 export function useAdminToast() {
-  const [adminToast, setAdminToast] = useState(null);
+  const showAdminToast = useCallback((title, detail = "", type = "success") => {
+    const options = detail ? { description: detail } : undefined;
+    switch (type) {
+      case "error":
+        toast.error(title, options);
+        break;
+      case "warning":
+        toast.warning(title, options);
+        break;
+      case "info":
+        toast.info(title, options);
+        break;
+      default:
+        toast.success(title, options);
+        break;
+    }
+  }, []);
 
-  useEffect(() => {
-    if (!adminToast) return undefined;
-    const timer = setTimeout(() => setAdminToast(null), 2600);
-    return () => clearTimeout(timer);
-  }, [adminToast]);
-
-  const showAdminToast = (title, detail = "", type = "success") => {
-    setAdminToast({
-      id: crypto.randomUUID(),
-      title,
-      detail,
-      type,
-    });
+  return {
+    adminToast: null,
+    setAdminToast: () => {},
+    showAdminToast,
   };
-
-  return { adminToast, setAdminToast, showAdminToast };
 }
