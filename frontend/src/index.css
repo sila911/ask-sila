@@ -1,9 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,200;1,300;1,400;1,500;1,600;1,700&family=Racing+Sans+One&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Cause:wght@100..900&display=swap');
+@import "tailwindcss";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@custom-variant dark (&:where(.dark, .dark *));
 
 .mali-extralight {
   font-family: "Mali", cursive;
@@ -178,53 +177,6 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: "Racing Sans One", sans-serif;
-  }
-
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background:
-      radial-gradient(130% 90% at 80% 25%, color-mix(in srgb, var(--bg-grad-2) 95%, transparent), transparent 62%),
-      radial-gradient(120% 100% at 18% 15%, color-mix(in srgb, var(--bg-grad-1) 94%, transparent), transparent 64%),
-      radial-gradient(110% 88% at 50% 88%, color-mix(in srgb, var(--bg-grad-3) 88%, transparent), transparent 68%),
-      linear-gradient(135deg, color-mix(in srgb, var(--bg-base) 82%, white), var(--bg-base));
-    animation: sky-drift 22s ease-in-out infinite;
-    opacity: 1;
-    z-index: -1;
-  }
-
-  .dark body::before {
-    background:
-      radial-gradient(130% 95% at 78% 16%, color-mix(in srgb, var(--bg-grad-2) 96%, #8ab4ff 4%), transparent 58%),
-      radial-gradient(120% 100% at 20% 20%, color-mix(in srgb, var(--bg-grad-1) 94%, #4fd3ff 6%), transparent 60%),
-      radial-gradient(125% 95% at 52% 88%, color-mix(in srgb, var(--bg-grad-3) 90%, #ff74bd 10%), transparent 67%),
-      linear-gradient(160deg, #040910, #061229 38%, #090f1f 74%, #0e1430);
-    animation-duration: 26s;
-  }
-
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px),
-      radial-gradient(circle at 10% 35%, var(--bg-grid-strong) 1px, transparent 2px),
-      radial-gradient(circle at 68% 22%, var(--bg-grid-strong) 1px, transparent 2px),
-      radial-gradient(circle at 84% 62%, var(--bg-grid-strong) 1px, transparent 2px),
-      radial-gradient(circle at 23% 73%, var(--bg-grid-strong) 1px, transparent 2px),
-      radial-gradient(circle at 46% 50%, var(--bg-grid-strong) 1px, transparent 2px);
-    background-size: 44px 44px, 44px 44px, auto, auto, auto, auto, auto;
-    mix-blend-mode: soft-light;
-    opacity: 0.68;
-    z-index: -1;
-    pointer-events: none;
-  }
-
-  .dark body::after {
-    opacity: 0.9;
-    mix-blend-mode: screen;
   }
 
   .glass-shell {
